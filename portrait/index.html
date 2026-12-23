@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perlin Flow Portrait</title>
+  <meta name="description" content="Turn a portrait photo into an animated Perlin flow-field line drawing and export it as SVG, PNG or a looping GIF.">
+  <link rel="icon" type="image/svg+xml"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e06c75' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M3 10c5-5 9 5 14 0s9-5 12 0'/%3E%3Cpath d='M3 16c5-5 9 5 14 0s9-5 12 0' opacity='.75'/%3E%3Cpath d='M3 22c5-5 9 5 14 0s9-5 12 0' opacity='.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M3 10c5-5 9 5 14 0s9-5 12 0"/>
+        <path d="M3 16c5-5 9 5 14 0s9-5 12 0" opacity="0.7"/>
+        <path d="M3 22c5-5 9 5 14 0s9-5 12 0" opacity="0.4"/>
+      </svg>
+      Perlin Flow
+    </div>
+    <nav class="pages" aria-label="Perlin Flow tools">
+      <a href="../index.html">Cover</a>
+      <a href="index.html" aria-current="page">Portrait</a>
+    </nav>
+    <p class="spec">Portrait · 920 × 920 · SVG, PNG or GIF</p>
+  </header>
+
+  <main class="studio">
+    <section class="plate" aria-label="Drawing">
+      <div class="bed">
+        <div class="sheet" id="sheet">
+          <canvas id="art" width="1380" height="1380" role="img" aria-label="Flow-line drawing of the sample image"></canvas>
+          <div class="drop" id="drop" hidden>Drop a photo to draw it</div>
+        </div>
+      </div>
+      <p class="slug" id="slug" aria-live="polite">Preparing photo…</p>
+      <div class="actions">
+        <button class="btn primary" id="redraw" type="button">Redraw</button>
+        <button class="btn" id="replay" type="button" disabled>Replay</button>
+        <button class="btn" id="dl-svg" type="button" disabled>Download SVG</button>
+        <button class="btn" id="dl-png" type="button" disabled>Download PNG</button>
+        <button class="btn" id="dl-gif" type="button" disabled>Download GIF</button>
+        <button class="btn" id="copy-svg" type="button" disabled>Copy SVG</button>
+      </div>
+      <p class="dl-note" id="dl-note" hidden>Downloads are turned off in this view. Copy SVG still works.</p>
+      <p class="tip">Every stroke follows a Perlin noise field and bends along the photo's edges. Dark areas pull the strokes
+        close and heavy; light areas leave them sparse and thin. The drawing builds itself from a blank sheet, each stroke growing along the flow, and stops when the portrait is finished.
+        The same <strong>Seed</strong> and settings always give the same drawing.</p>
+    </section>
+
+    <aside class="panel" aria-label="Settings">
+      <fieldset>
+        <legend>Photo</legend>
+        <div class="source">
+          <img id="thumb" alt="Source image">
+          <div class="meta">
+            <span class="name" id="src-name">Sample image (ringed planet)</span>
+            <div class="row">
+              <input class="vh" type="file" id="photo" accept="image/*">
+              <label class="btn small" for="photo">Choose photo</label>
+              <button class="linkish" id="use-sample" type="button" hidden>Use sample</button>
+            </div>
+          </div>
+        </div>
+        <p class="advice"><strong>For best results,</strong> use a photo with a plain background, or remove the background first. A PNG with a transparent background gives the cleanest outline.</p>
+        <p class="hint">Square head-and-shoulders shots work best. You can also drop or paste an image.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Flow</legend>
+        <div class="seedrow">
+          <label for="seed">Seed</label>
+          <input type="number" id="seed" min="0" max="99999" step="1" value="7" inputmode="numeric">
+          <button class="btn small" id="shuffle" type="button">Shuffle</button>
+        </div>
+        <div class="ctl">
+          <label for="turns">Swirl</label><output id="turns-v" for="turns">1.25</output>
+          <input type="range" id="turns" min="0" max="3" step="0.05" value="1.25" data-kind="field">
+        </div>
+        <div class="ctl">
+          <label for="noiseScale">Noise scale</label><output id="noiseScale-v" for="noiseScale">3</output>
+          <input type="range" id="noiseScale" min="1" max="8" step="1" value="3" data-kind="field">
+        </div>
+        <div class="ctl">
+          <label for="noiseDetail">Fine ripple</label><output id="noiseDetail-v" for="noiseDetail">0.30</output>
+          <input type="range" id="noiseDetail" min="0" max="0.8" step="0.05" value="0.3" data-kind="field">
+        </div>
+        <div class="ctl">
+          <label for="edgeMix">Follow contours</label><output id="edgeMix-v" for="edgeMix">85%</output>
+          <input type="range" id="edgeMix" min="0" max="1" step="0.05" value="0.85" data-kind="field">
+          <p class="hint">At 0% the strokes follow pure noise. Higher values keep the glasses, jaw and smile readable.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tone</legend>
+        <div class="ctl">
+          <label for="sharpen">Detail boost</label><output id="sharpen-v" for="sharpen">1.80</output>
+          <input type="range" id="sharpen" min="0" max="2.5" step="0.05" value="1.8" data-kind="tone">
+        </div>
+        <div class="ctl">
+          <label for="dmin">Darkest spacing</label><output id="dmin-v" for="dmin">1.25</output>
+          <input type="range" id="dmin" min="1" max="4" step="0.05" value="1.25" data-kind="trace">
+        </div>
+        <div class="ctl">
+          <label for="dmax">Lightest spacing</label><output id="dmax-v" for="dmax">7.0</output>
+          <input type="range" id="dmax" min="4" max="24" step="0.5" value="7" data-kind="trace">
+        </div>
+        <div class="ctl">
+          <label for="gamma">Tone curve</label><output id="gamma-v" for="gamma">1.20</output>
+          <input type="range" id="gamma" min="0.6" max="3" step="0.05" value="1.2" data-kind="trace">
+        </div>
+        <label class="check"><input type="checkbox" id="removeBg" checked> Remove background</label>
+        <p class="hint" id="alpha-hint" hidden>This photo has a transparent background, so its outline is used as the cutout.</p>
+        <div class="ctl">
+          <label for="bgThr">Background level</label><output id="bgThr-v" for="bgThr">0.69</output>
+          <input type="range" id="bgThr" min="0.5" max="0.9" step="0.01" value="0.69" data-kind="tone">
+          <p class="hint">Lower it if a grey background still picks up strokes.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ink</legend>
+        <div class="swatches" role="group" aria-label="Color presets">
+          <button class="swatch" type="button" data-preset="paper" aria-pressed="true"><span class="chip" style="background:#f3efe6"><i style="background:#161616"></i></span><span>Paper</span></button>
+          <button class="swatch" type="button" data-preset="night" aria-pressed="false"><span class="chip" style="background:#15171b"><i style="background:#ebe6da"></i></span><span>Night</span></button>
+          <button class="swatch" type="button" data-preset="cobalt" aria-pressed="false"><span class="chip" style="background:#f2f3ef"><i style="background:#1f3fb8"></i></span><span>Cobalt</span></button>
+          <button class="swatch" type="button" data-preset="sepia" aria-pressed="false"><span class="chip" style="background:#ede1c9"><i style="background:#3d2717"></i></span><span>Sepia</span></button>
+          <button class="swatch" type="button" data-preset="coral" aria-pressed="false"><span class="chip" style="background:#282c34"><i style="background:#e06c75"></i></span><span>Coral</span></button>
+        </div>
+        <div class="colors">
+          <label><input type="color" id="ink" value="#161616"> Ink</label>
+          <label><input type="color" id="paper" value="#f3efe6"> Paper</label>
+        </div>
+        <div class="ctl">
+          <label for="wmin">Hairline</label><output id="wmin-v" for="wmin">0.26</output>
+          <input type="range" id="wmin" min="0.1" max="1.2" step="0.02" value="0.26" data-kind="ink">
+        </div>
+        <div class="ctl">
+          <label for="wmax">Heaviest stroke</label><output id="wmax-v" for="wmax">1.50</output>
+          <input type="range" id="wmax" min="0.6" max="3.5" step="0.05" value="1.5" data-kind="ink">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Animation</legend>
+        <div class="ctl">
+          <label for="duration">Duration</label><output id="duration-v" for="duration">4.0 s</output>
+          <input type="range" id="duration" min="1" max="12" step="0.5" value="4" data-kind="motion">
+        </div>
+        <div class="ctl">
+          <label for="stagger">Stagger</label><output id="stagger-v" for="stagger">60%</output>
+          <input type="range" id="stagger" min="0" max="1" step="0.05" value="0.6" data-kind="motion">
+          <p class="hint">Low: every stroke grows at once. High: strokes follow one another.</p>
+        </div>
+        <div class="selrow">
+          <label for="order">Order</label>
+          <select id="order">
+            <option value="dark" selected>Darkest first</option>
+            <option value="centre">From the centre</option>
+            <option value="top">Top to bottom</option>
+            <option value="random">Random</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="animate" checked> Animate each new drawing</label>
+        <label class="check"><input type="checkbox" id="svganim" checked> Animate the SVG</label>
+        <p class="hint">Download SVG and Copy SVG then play the same build-up once and stay on the portrait. It plays anywhere an SVG shows, including a GitHub README.</p>
+        <div class="selrow">
+          <label for="gifw">GIF width</label>
+          <select id="gifw">
+            <option value="480">480 px</option>
+            <option value="640" selected>640 px</option>
+            <option value="920">920 px</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="gifloop"> Loop the GIF</label>
+        <div class="ctl">
+          <label for="hold">Hold at the end</label><output id="hold-v" for="hold">2.0 s</output>
+          <input type="range" id="hold" min="0.5" max="5" step="0.5" value="2" data-kind="motion">
+        </div>
+        <p class="hint" id="gif-hint">Download GIF records the drawing from a blank sheet to the finished portrait, then stops on it.</p>
+      </fieldset>
+
+      <div class="foot">
+        <p>Settings that change the layout redraw when you let go of a slider.</p>
+        <button class="linkish" id="reset" type="button">Reset</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- GIF encoder: gifenc 1.0.3 by Matt DesLauriers (MIT), https://github.com/mattdesl/gifenc.
+     It ships as an ES module, so this small module script loads it and hands it to app.js. -->
+<script type="module">
+  import { GIFEncoder, quantize, applyPalette } from "https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js";
+  window.gifenc = { GIFEncoder, quantize, applyPalette };
+</script>
+<script src="sample-photo.js"></script>
+<script src="flow-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
