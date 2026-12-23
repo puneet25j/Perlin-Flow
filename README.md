@@ -7,7 +7,7 @@ Generate a cover with a Perlin-noise flow field background,
 optionally with your name in the corner. Use it live in the browser, or render
 it from a Python script.
 
-![Streams style cover](docs/preview-streams.jpg)
+![Streams style cover](assets/preview-streams.jpg)
 
 ## Features
 
@@ -18,6 +18,7 @@ it from a Python script.
 - **Same options in both:** the Python script's background, text and size settings are also in the browser's **Options** panel, and **Copy command** gives you the matching `python cover.py …` line.
 - **Endless layouts:** every pattern number gives a new flow, and the numbers are shared between the browser and Python versions.
 - **LinkedIn-ready:** exports at 3168 × 792 (2× LinkedIn's 1584 × 396), with the text in the bottom-right, clear of the profile photo.
+- **Matching profile portrait:** a second page turns a photo into a flow-line drawing for your profile picture, in the same style, and animates it drawing itself. See [Profile portrait](#profile-portrait).
 
 ## Quick start
 
@@ -40,7 +41,7 @@ for this repo and use it straight from the web.
    third of that. LinkedIn cover photos don't animate, so use the PNG there and
    the GIF for posts, a README or a portfolio.
 
-![The browser version](docs/studio.png)
+![The browser version](assets/studio.png)
 
 ### With Python
 
@@ -65,7 +66,7 @@ next to itself.
 
 **Bold**
 
-![Bold style cover](docs/preview-bold.jpg)
+![Bold style cover](assets/preview-bold.jpg)
 
 ## Command-line options
 
@@ -158,6 +159,26 @@ is 1584 × 396; this tool exports at exactly twice that, at the same 4:1 ratio,
 so it stays sharp on high-resolution screens. If the upload is ever refused for
 size, render at 1× with `--scale 1`.
 
+## Profile portrait
+
+A second page, `portrait/index.html`, turns a photo into a line drawing made of
+flowing strokes, so your profile picture can match your cover. Switch between
+the two pages with **Cover** and **Portrait** at the top of either one.
+
+<img src="portrait/assets/sample-drawing.svg" width="360" alt="The sample image, a ringed planet, drawing itself in flow lines">
+
+- Strokes follow a Perlin noise field and bend along the edges in the photo, so
+  features like glasses, jaw and smile stay recognisable.
+- Dark areas get dense, heavy strokes; light areas get sparse, thin ones.
+- The portrait draws itself: every stroke grows along the flow, from a blank sheet to the finished drawing, and then it stops.
+- Upload, drop or paste a photo, then tune the swirl, how closely strokes follow
+  the contours, spacing and stroke weight. The **Coral** ink preset matches the cover's colours.
+- Export the build-up as an animated SVG or GIF that plays once and ends on the portrait, or the finished drawing as a PNG. The animated SVG also plays in a GitHub README. Like the cover page, it runs straight from disk with nothing to install.
+
+For best results, use a photo with a plain background, or remove the background
+first. A PNG with a transparent background gives the cleanest outline. More in
+[portrait/README.md](portrait/README.md).
+
 ## Project structure
 
 ```
@@ -166,8 +187,9 @@ size, render at 1× with `--scale 1`.
 ├── index.html            # Browser version: the page
 ├── style.css             # Browser version: styles
 ├── script.js             # Browser version: simulation, text and controls
+├── portrait/             # Profile portrait page (see portrait/README.md)
 ├── icon.svg              # Logo
-├── docs/                 # Images used in this README
+├── assets/               # Images used in this README
 ├── requirements.txt      # numpy, Pillow
 └── LICENSE               # MIT
 ```
@@ -189,4 +211,4 @@ It isn't stored in this repo: the HTML page loads it from Google Fonts and the
 Python script downloads it on first use.
 
 GIF encoding: [gifenc](https://github.com/mattdesl/gifenc) 1.0.3 © Matt DesLauriers,
-MIT License, loaded by `index.html` from jsDelivr when the page opens.
+MIT License, loaded by `index.html` and `portrait/index.html` from jsDelivr when the page opens.

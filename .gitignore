@@ -13,3 +13,6 @@ FiraCode-VF.ttf
 
 # Renders saved in the repo root (cover.png, bg.png, ...)
 /*.png
+
+# Personal photos and drawings for the portrait page: kept locally, never pushed
+portrait/private/

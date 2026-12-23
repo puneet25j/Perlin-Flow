@@ -28,7 +28,15 @@ body {
 header { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--fg); letter-spacing: -0.01em; }
 .brand svg { color: var(--accent); flex-shrink: 0; }
-.spec { margin: 0; color: var(--muted); font-size: 12.5px; }
+.spec { margin: 0 0 0 auto; color: var(--muted); font-size: 12.5px; }
+
+/* Switch between the cover and portrait pages */
+.pages { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.pages a { font-size: 12.5px; color: var(--text); text-decoration: none; padding: 5px 12px; transition: color .12s ease, background .12s ease; }
+.pages a + a { border-left: 1px solid var(--border); }
+.pages a:hover { color: var(--fg); }
+.pages a[aria-current="page"] { background: rgba(156, 222, 242, 0.12); color: var(--fg); }
+.pages a:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 
 .stage {
   position: relative; overflow: hidden;
